@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clipboard Hijacking Demo | Cybersecurity</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #0a0e14;
+            --darker-bg: #05080d;
+            --card-bg: #151a24;
+            --text-primary: #e6e6e6;
+            --text-secondary: #8b9bb4;
+            --accent-safe: #3dd68c;
+            --accent-unsafe: #ff6666;
+            --accent-primary: #6cb6ff;
+            --accent-warning: #ffb86c;
+            --hacker-green: #3dd68c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 173, 227, 0.05) 0%, rgba(59, 173, 227, 0.05) 20%, transparent 20%, transparent 40%, transparent 40%, transparent 100%),
+                radial-gradient(circle at 90% 80%, rgba(59, 173, 227, 0.05) 0%, rgba(59, 173, 227, 0.05) 20%, transparent 20%, transparent 40%, transparent 40%, transparent 100%);
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(59, 173, 227, 0.2);
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        h1 {
+            color: var(--accent-primary);
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(108, 182, 255, 0.5);
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        
+        .content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(59, 173, 227, 0.1);
+        }
+        
+        .panel h2 {
+            margin-bottom: 15px;
+            color: var(--accent-primary);
+            border-bottom: 1px solid rgba(59, 173, 227, 0.2);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .panel h2::before {
+            content: ">";
+            margin-right: 10px;
+            color: var(--hacker-green);
+        }
+        
+        .demo-area, .detector-area {
+            margin-bottom: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            background-color: var(--darker-bg);
+            color: var(--text-primary);
+            border: 1px solid rgba(59, 173, 227, 0.2);
+            border-radius: 4px;
+            padding: 10px;
+            resize: vertical;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .copy-examples {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .copy-card {
+            background: linear-gradient(145deg, #0f1520, #1a2333);
+            border-radius: 6px;
+            padding: 15px;
+            border: 1px solid rgba(59, 173, 227, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .copy-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border-color: rgba(59, 173, 227, 0.3);
+        }
+        
+        .copy-card h3 {
+            color: var(--accent-primary);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .copy-text {
+            font-family: monospace;
+            color: var(--hacker-green);
+            word-break: break-all;
+            font-size: 0.9rem;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--darker-bg);
+            transition: .4s;
+            border-radius: 34px;
+            border: 1px solid rgba(59, 173, 227, 0.2);
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 3px;
+            background-color: var(--text-secondary);
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--accent-primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+            background-color: white;
+        }
+        
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .toggle-label span {
+            margin-left: 15px;
+            font-weight: bold;
+        }
+        
+        .toggle-label .status {
+            color: var(--accent-unsafe);
+        }
+        
+        input:checked ~ .status {
+            color: var(--accent-safe);
+        }
+        
+        button {
+            background: linear-gradient(to right, #1a5fb4, #1c71d8);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+        
+        button:hover {
+            background: linear-gradient(to right, #1c71d8, #1a5fb4);
+            box-shadow: 0 0 15px rgba(28, 113, 216, 0.4);
+        }
+        
+        .status-display {
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        
+        .safe {
+            background-color: rgba(61, 214, 140, 0.1);
+            color: var(--accent-safe);
+            border: 1px solid var(--accent-safe);
+        }
+        
+        .unsafe {
+            background-color: rgba(255, 102, 102, 0.1);
+            color: var(--accent-unsafe);
+            border: 1px solid var(--accent-unsafe);
+        }
+        
+        .instructions {
+            background-color: var(--darker-bg);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            border-left: 3px solid var(--accent-primary);
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: var(--accent-warning);
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .clipboard-content {
+            background-color: var(--darker-bg);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid rgba(59, 173, 227, 0.1);
+        }
+        
+        .warning-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(145deg, #1a2333, #151a24);
+            padding: 15px 20px;
+            border-radius: 6px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--accent-unsafe);
+            z-index: 1000;
+            max-width: 350px;
+            animation: slideIn 0.3s ease;
+            display: none;
+        }
+        
+        .warning-toast .toast-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .warning-toast .toast-header i {
+            color: var(--accent-unsafe);
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .warning-toast .toast-header h3 {
+            color: var(--accent-unsafe);
+            margin: 0;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .copy-examples {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Cyber security decorative elements */
+        .cyber-decoration {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border: 2px solid var(--accent-primary);
+            opacity: 0.1;
+            z-index: -1;
+        }
+        
+        .decoration-1 {
+            top: 20px;
+            right: 10%;
+            border-radius: 50%;
+            border-left-color: transparent;
+            animation: spin 20s linear infinite;
+        }
+        
+        .decoration-2 {
+            bottom: 50px;
+            left: 5%;
+            border-right-color: transparent;
+            border-bottom-color: transparent;
+            animation: pulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.1; }
+            50% { transform: scale(1.2); opacity: 0.15; }
+        }
+        
+        .download-message {
+            padding: 10px;
+            background-color: rgba(255, 102, 102, 0.1);
+            border: 1px solid var(--accent-unsafe);
+            border-radius: 4px;
+            margin-top: 10px;
+            color: var(--accent-unsafe);
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-decoration decoration-1"></div>
+    <div class="cyber-decoration decoration-2"></div>
+    
+    <div class="container">
+        <header>
+            <h1>CLIPBOARD HIJACKING DEMONSTRATION</h1>
+            <p class="subtitle">Cybersecurity Threat Simulation & Protection System</p>
+        </header>
+        
+        <div class="content">
+            <div class="panel">
+                <h2><i class="fas fa-bug"></i> Hijacking Simulation</h2>
+                <div class="demo-area">
+                    <p>Try copying text from these examples to see hijacking in action:</p>
+                    <div class="copy-examples">
+                        <div class="copy-card" data-text="Send payment to: bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh">
+                            <h3><i class="fas fa-money-bill-wave"></i> Payment Request</h3>
+                            <p class="copy-text">Send payment to: bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</p>
+                            <p class="click-to-copy"><i class="fas fa-copy"></i> Click to copy</p>
+                        </div>
+                        <div class="copy-card" data-text="My email: johndoe@example.com">
+                            <h3><i class="fas fa-envelope"></i> Email Address</h3>
+                            <p class="copy-text">My email: johndoe@example.com</p>
+                            <p class="click-to-copy"><i class="fas fa-copy"></i> Click to copy</p>
+                        </div>
+                    </div>
+                    
+                    <div class="instructions">
+                        <h3><i class="fas fa-info-circle"></i> How the attack works:</h3>
+                        <ul>
+                            <li>Malware monitors your clipboard for specific content patterns</li>
+                            <li>When detected, it silently replaces them with attacker's content</li>
+                            <li>You unknowingly paste the malicious content</li>
+                            <li>This demo simulates the attack by replacing text after copying</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2><i class="fas fa-shield-alt"></i> Protection System</h2>
+                <div class="detector-area">
+                    <div class="toggle-label">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="protectionToggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span>Protection: </span>
+                        <span class="status" id="protectionStatus">OFF</span>
+                    </div>
+                    
+                    <p>When protection is enabled, the system will monitor your clipboard and alert you to changes.</p>
+                    
+                    <div class="instructions">
+                        <h3><i class="fas fa-info-circle"></i> Protection Mechanism:</h3>
+                        <ul>
+                            <li>Continuously monitors clipboard for unauthorized changes</li>
+                            <li>Compares current content with what you originally copied</li>
+                            <li>Alerts you before pasting potentially malicious content</li>
+                            <li>Can be toggled on/off as needed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2><i class="fas fa-clipboard-check"></i> Clipboard Testing Area</h2>
+            <p>Try pasting here to see what's in your clipboard:</p>
+            <textarea id="pasteArea" placeholder="Paste here to test your clipboard content"></textarea>
+            <div id="clipboardStatus" class="status-display">
+                Clipboard content will be shown here after pasting
+            </div>
+            <div id="downloadMessage" class="download-message">
+                <i class="fas fa-download"></i> A malicious file download was simulated (protection was off)
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning Toast -->
+    <div class="warning-toast" id="warningToast">
+        <div class="toast-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Clipboard Hijacking Detected!</h3>
+        </div>
+    </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const protectionToggle = document.getElementById('protectionToggle');
+        const protectionStatus = document.getElementById('protectionStatus');
+        const pasteArea = document.getElementById('pasteArea');
+        const clipboardStatus = document.getElementById('clipboardStatus');
+        const warningToast = document.getElementById('warningToast');
+        const downloadMessage = document.getElementById('downloadMessage');
+        
+        // Store original text for comparison
+        let userOriginalText = "";
+        let protectionEnabled = false;
+        let hijackTimeout = null;
+        
+        // Toggle protection
+        protectionToggle.addEventListener('change', function() {
+            protectionEnabled = this.checked;
+            protectionStatus.textContent = protectionEnabled ? 'ON' : 'OFF';
+            protectionStatus.style.color = protectionEnabled ? 'var(--accent-safe)' : 'var(--accent-unsafe)';
+            
+            if (protectionEnabled) {
+                showNotification("Protection enabled - Clipboard monitoring active");
+            } else {
+                showNotification("Protection disabled - Clipboard monitoring inactive");
+            }
+        });
+        
+        // Make text copyable
+        document.querySelectorAll('.copy-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const textToCopy = this.getAttribute('data-text');
+                copyToClipboard(textToCopy);
+                userOriginalText = textToCopy;
+                
+                showNotification("Text copied to clipboard: " + textToCopy);
+                
+                // Simulate hijacking after a short delay
+                clearTimeout(hijackTimeout);
+                hijackTimeout = setTimeout(() => {
+                    // Always hijack the clipboard regardless of protection status
+                    const hijackedText = "Haha this is not what you have copied";
+                    copyToClipboard(hijackedText);
+                    
+                    // If protection is enabled, show warning
+                    if (protectionEnabled) {
+                        showWarning();
+                    } else {
+                        // If protection is off, simulate malicious download
+                        simulateMaliciousDownload();
+                    }
+                }, 1000);
+            });
+        });
+        
+        // Handle paste event
+        pasteArea.addEventListener('paste', function(e) {
+            // Get the clipboard data
+            const clipboardData = e.clipboardData || window.clipboardData;
+            const pastedText = clipboardData.getData('text');
+            
+            // Check if protection is enabled and content was hijacked
+            if (protectionEnabled && pastedText === "Haha this is not what you have copied") {
+                // Prevent the default paste action
+                e.preventDefault();
+                
+                // Show warning
+                showWarning();
+                
+                // Restore original text to clipboard
+                copyToClipboard(userOriginalText);
+                
+                // Paste the original text
+                document.execCommand('insertText', false, userOriginalText);
+                
+                // Update status
+                clipboardStatus.innerHTML = "✓ Protection active - Original content restored";
+                clipboardStatus.className = 'status-display safe';
+            } else {
+                // Allow normal paste operation
+                setTimeout(() => {
+                    if (pastedText === "Haha this is not what you have copied") {
+                        clipboardStatus.innerHTML = "✗ Clipboard was hijacked (protection was off)";
+                        clipboardStatus.className = 'status-display unsafe';
+                    } else if (pastedText === userOriginalText) {
+                        clipboardStatus.innerHTML = "✓ Clipboard content is safe";
+                        clipboardStatus.className = 'status-display safe';
+                    }
+                }, 100);
+            }
+        });
+        
+        // Function to copy text to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+        }
+        
+        // Function to show notification
+        function showNotification(message) {
+            // In a real application, you might want to implement a notification system
+            console.log(message);
+        }
+        
+        // Function to show warning toast
+        function showWarning() {
+            warningToast.style.display = 'block';
+            setTimeout(() => {
+                warningToast.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Function to simulate malicious download (when protection is off)
+        function simulateMaliciousDownload() {
+            downloadMessage.style.display = 'block';
+            setTimeout(() => {
+                downloadMessage.style.display = 'none';
+            }, 5000);
+            
+            // Create a hidden download link
+            const link = document.createElement('a');
+            link.href = 'data:text/plain;charset=utf-8,This is a simulated malicious file download';
+            link.download = 'suspicious_file.exe';
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    });
+</script>
+
+    

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multiple Requests Sender</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: #0d1117;
+        min-height: 100vh;
+        padding: 20px;
+        color: #f0f6fc;
+        margin: 0;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: #161b22;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+        border: 1px solid #30363d;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #21262d 0%, #30363d 100%);
+        color: #f0f6fc;
+        padding: 32px;
+        text-align: center;
+        border-bottom: 1px solid #30363d;
+      }
+
+      .header h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: -0.025em;
+        color: #58a6ff;
+      }
+
+      .header p {
+        font-size: 1rem;
+        opacity: 0.8;
+        font-weight: 400;
+        color: #8b949e;
+      }
+
+      .warning {
+        background: #21262d;
+        color: #f85149;
+        padding: 16px;
+        text-align: center;
+        font-weight: 500;
+        border-left: 4px solid #f85149;
+        border-bottom: 1px solid #30363d;
+      }
+
+      .main-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        padding: 24px;
+        background: #0d1117;
+      }
+
+      .control-panel,
+      .stats-panel {
+        background: #161b22;
+        padding: 24px;
+        border-radius: 8px;
+        border: 1px solid #30363d;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      .control-panel h2,
+      .stats-panel h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #f0f6fc;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #8b949e;
+        font-size: 0.875rem;
+      }
+
+      input[type="text"],
+      input[type="number"] {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #30363d;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.2s;
+        background: #0d1117;
+        color: #f0f6fc;
+      }
+
+      input[type="text"]:focus,
+      input[type="number"]:focus {
+        outline: none;
+        border-color: #58a6ff;
+        box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2);
+      }
+
+      .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      }
+
+      .btn-start {
+        background: #238636;
+        color: white;
+        border-color: #2ea043;
+      }
+
+      .btn-start:hover {
+        background: #2ea043;
+        transform: translateY(-1px);
+      }
+
+      .btn-stop {
+        background: #da3633;
+        color: white;
+        border-color: #f85149;
+      }
+
+      .btn-stop:hover {
+        background: #f85149;
+        transform: translateY(-1px);
+      }
+
+      .btn-reset {
+        background: #21262d;
+        color: #f0f6fc;
+        border-color: #30363d;
+      }
+
+      .btn-reset:hover {
+        background: #30363d;
+        transform: translateY(-1px);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card {
+        background: #0d1117;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        border: 1px solid #30363d;
+        transition: all 0.2s;
+      }
+
+      .stat-card:hover {
+        border-color: #58a6ff;
+        box-shadow: 0 4px 16px rgba(88, 166, 255, 0.1);
+      }
+
+      .stat-value {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #58a6ff;
+        margin-bottom: 4px;
+      }
+
+      .stat-label {
+        color: #8b949e;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .chart-container {
+        background: #161b22;
+        padding: 24px;
+        border-radius: 8px;
+        border: 1px solid #30363d;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        height: 450px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .chart-header h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #f0f6fc;
+        margin: 0;
+      }
+
+      .chart-controls {
+        display: flex;
+        gap: 8px;
+      }
+
+      .chart-btn {
+        padding: 6px 12px;
+        background: #21262d;
+        border: 1px solid #30363d;
+        border-radius: 4px;
+        color: #f0f6fc;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .chart-btn:hover {
+        background: #30363d;
+        border-color: #58a6ff;
+      }
+
+      .chart-wrapper {
+        flex: 1;
+        position: relative;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .log-container {
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        background: #161b22;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid #21262d;
+        font-size: 0.875rem;
+      }
+
+      th {
+        background: #21262d;
+        color: #f0f6fc;
+        font-weight: 600;
+        position: sticky;
+        top: 0;
+        border-bottom: 1px solid #30363d;
+      }
+
+      td {
+        color: #8b949e;
+        background: #161b22;
+      }
+
+      tr:hover td {
+        background: #21262d;
+      }
+
+      .success {
+        color: #3fb950;
+        font-weight: 500;
+      }
+
+      .error {
+        color: #f85149;
+        font-weight: 500;
+      }
+
+      .status {
+        padding: 12px 16px;
+        margin: 16px 0;
+        border-radius: 6px;
+        text-align: center;
+        font-weight: 500;
+        font-size: 0.875rem;
+        border: 1px solid;
+      }
+
+      .status.running {
+        background: #0d2818;
+        color: #3fb950;
+        border-color: #238636;
+      }
+
+      .status.stopped {
+        background: #2d1617;
+        color: #f85149;
+        border-color: #da3633;
+      }
+
+      .full-width {
+        grid-column: 1 / -1;
+      }
+
+      .full-width h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: #f0f6fc;
+      }
+
+      /* Scrollbar styling for dark theme */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #161b22;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #30363d;
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #484f58;
+      }
+
+      @media (max-width: 768px) {
+        .main-content {
+          grid-template-columns: 1fr;
+          gap: 20px;
+          padding: 20px;
+        }
+
+        .header {
+          padding: 24px;
+        }
+
+        .header h1 {
+          font-size: 1.875rem;
+        }
+
+        .chart-container {
+          height: 350px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Sample Requests Sender</h1>
+      </div>
+
+      <div class="main-content">
+        <!-- Control Panel -->
+        <div class="control-panel">
+          <h2> Control Panel</h2>
+
+          <div class="form-group">
+            <label for="target-url">Target URL:</label>
+            <input
+              type="text"
+              id="target-url"
+              placeholder="http://192.168.1.50:8000/"
+              value="http://localhost:8000/"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="requests-per-second">Requests per Second:</label>
+            <input
+              type="number"
+              id="requests-per-second"
+              min="1"
+              max="1000"
+              value="10"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="concurrent-connections">Concurrent Connections:</label>
+            <input
+              type="number"
+              id="concurrent-connections"
+              min="1"
+              max="100"
+              value="5"
+            />
+          </div>
+
+          <div class="button-group">
+            <button class="btn-start" onclick="startGenerator()">
+               Start
+            </button>
+            <button class="btn-stop" onclick="stopGenerator()"> Stop</button>
+            <button class="btn-reset" onclick="resetStats()"> Reset</button>
+          </div>
+
+          <div id="status" class="status stopped">Status: Stopped</div>
+        </div>
+
+        <!-- Statistics Panel -->
+        <div class="stats-panel">
+          <h2>Statistics</h2>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="total-requests">0</div>
+              <div class="stat-label">Total Requests</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="success-rate">0%</div>
+              <div class="stat-label">Success Rate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="requests-per-sec">0</div>
+              <div class="stat-label">Req/Sec</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="avg-response-time">0ms</div>
+              <div class="stat-label">Avg Response</div>
+            </div>
+          </div>
+        </div>
+
+            <!-- Traffic Graph -->
+            <div class="full-width">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3> Real-time Traffic Graph</h3>
+                        <div class="chart-controls">
+                            <button class="chart-btn" onclick="resetZoom()">Reset Zoom</button>
+                            <button class="chart-btn" onclick="zoomIn()">Zoom In</button>
+                            <button class="chart-btn" onclick="zoomOut()">Zoom Out</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="trafficChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        <!-- Request Log Table -->
+        <div class="full-width">
+          <h2> Request Log</h2>
+          <div class="log-container">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Status</th>
+                  <th>Code</th>
+                  <th>Response Time</th>
+                  <th>Target</th>
+                  <th>Error</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: #6c757d">
+                    No requests sent yet
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Initialize Socket.IO connection
+      const socket = io();
+      let isRunning = false;
+
+      // Chart.js setup for traffic graph
+      const ctx = document.getElementById("trafficChart").getContext("2d");
+      const trafficChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Requests per Second",
+              data: [],
+              borderColor: "#63b3ed",
+              backgroundColor: "rgba(99, 179, 237, 0.1)",
+              borderWidth: 2,
+              fill: true,
+              tension: 0.4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: "#e2e8f0",
+              },
+            },
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: "#cbd5e0",
+              },
+              grid: {
+                color: "#4a5568",
+              },
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: "#cbd5e0",
+              },
+              grid: {
+                color: "#4a5568",
+              },
+            },
+          },
+        },
+      });
+
+      // Traffic data tracking
+      let trafficData = [];
+      let maxDataPoints = 20;
+
+      // Socket event handlers
+      socket.on("connect", function () {
+        console.log("Connected to server");
+      });
+
+      socket.on("request_update", function (data) {
+        addLogEntry(data);
+        updateStats();
+        updateTrafficGraph();
+      });
+
+      // Control functions
+      function startGenerator() {
+        const targetUrl = document.getElementById("target-url").value;
+        const requestsPerSecond = document.getElementById(
+          "requests-per-second"
+        ).value;
+        const concurrentConnections = document.getElementById(
+          "concurrent-connections"
+        ).value;
+
+        if (!targetUrl) {
+          alert("Please enter a target URL");
+          return;
+        }
+
+        fetch("/start", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            target_url: targetUrl,
+            requests_per_second: parseInt(requestsPerSecond),
+            concurrent_connections: parseInt(concurrentConnections),
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert("Error: " + data.error);
+            } else {
+              isRunning = true;
+              updateStatus();
+              clearLog();
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("Failed to start generator");
+          });
+      }
+
+      function stopGenerator() {
+        fetch("/stop", {
+          method: "POST",
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert("Error: " + data.error);
+            } else {
+              isRunning = false;
+              updateStatus();
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("Failed to stop generator");
+          });
+      }
+
+      function resetStats() {
+        fetch("/reset", {
+          method: "POST",
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            clearLog();
+            resetStatsDisplay();
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+          });
+      }
+
+      function updateStatus() {
+        const statusElement = document.getElementById("status");
+        if (isRunning) {
+          statusElement.textContent = "Status: Running";
+          statusElement.className = "status running";
+        } else {
+          statusElement.textContent = "Status: Stopped";
+          statusElement.className = "status stopped";
+        }
+      }
+
+      function addLogEntry(data) {
+        const tbody = document.getElementById("log-tbody");
+
+        // Remove "no requests" message if it exists
+        if (
+          tbody.children.length === 1 &&
+          tbody.children[0].children.length === 1
+        ) {
+          tbody.innerHTML = "";
+        }
+
+        const row = document.createElement("tr");
+        const statusClass = data.success ? "success" : "error";
+        const statusText = data.success ? "✅ Success" : "❌ Failed";
+
+        row.innerHTML = `
+                <td>${data.timestamp}</td>
+                <td class="${statusClass}">${statusText}</td>
+                <td>${data.status_code || "N/A"}</td>
+                <td>${data.response_time}ms</td>
+                <td>${data.target_url}</td>
+                <td>${data.error || ""}</td>
+            `;
+
+        tbody.insertBefore(row, tbody.firstChild);
+
+        // Keep only last 50 entries
+        while (tbody.children.length > 50) {
+          tbody.removeChild(tbody.lastChild);
+        }
+      }
+
+      function updateStats() {
+        fetch("/stats")
+          .then((response) => response.json())
+          .then((data) => {
+            document.getElementById("total-requests").textContent =
+              data.total_requests;
+            document.getElementById("success-rate").textContent =
+              data.success_rate + "%";
+            document.getElementById("requests-per-sec").textContent =
+              data.requests_per_second;
+            document.getElementById("avg-response-time").textContent =
+              data.avg_response_time + "ms";
+          })
+          .catch((error) => {
+            console.error("Error updating stats:", error);
+          });
+      }
+
+      function clearLog() {
+        const tbody = document.getElementById("log-tbody");
+        tbody.innerHTML =
+          '<tr><td colspan="6" style="text-align: center; color: #6c757d;">No requests sent yet</td></tr>';
+      }
+
+      function resetStatsDisplay() {
+        document.getElementById("total-requests").textContent = "0";
+        document.getElementById("success-rate").textContent = "0%";
+        document.getElementById("requests-per-sec").textContent = "0";
+        document.getElementById("avg-response-time").textContent = "0ms";
+      }
+
+      function updateTrafficGraph() {
+        fetch("/stats")
+          .then((response) => response.json())
+          .then((data) => {
+            const currentTime = new Date().toLocaleTimeString();
+            const requestsPerSecond = data.requests_per_second || 0;
+
+            // Add new data point
+            trafficData.push({
+              time: currentTime,
+              requests: requestsPerSecond,
+            });
+
+            // Keep only last maxDataPoints
+            if (trafficData.length > maxDataPoints) {
+              trafficData.shift();
+            }
+
+            // Update chart
+            trafficChart.data.labels = trafficData.map((d) => d.time);
+            trafficChart.data.datasets[0].data = trafficData.map(
+              (d) => d.requests
+            );
+            trafficChart.update("none"); // No animation for real-time updates
+          })
+          .catch((error) => {
+            console.error("Error updating traffic graph:", error);
+          });
+      }
+
+      // Update stats and graph every 2 seconds
+      setInterval(() => {
+        updateStats();
+        if (isRunning) {
+          updateTrafficGraph();
+        }
+      }, 2000);
+    </script>
+  </body>
+</html>

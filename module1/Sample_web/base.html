@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Requests Tracker</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        h1, h2 {
+            color: #00adb5;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            background: #1e1e1e;
+            border-radius: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        table, th, td {
+            border: 1px solid #333;
+        }
+        th, td {
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #222;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to DoS Demo Website</h1>
+        <p>This is a demo site to test request generation and protection tools.</p>
+        <h2>Live Server Stats</h2>
+        <div id="stats"></div>
+    </div>
+
+    <script>
+        async function fetchStats() {
+            const res = await fetch("/stats");
+            const data = await res.json();
+            let html = `
+                <p><b>Requests per second:</b> ${data.requests_per_second}</p>
+                <p><b>Total requests:</b> ${data.total_requests}</p>
+                <h3>Requests by IP</h3>
+                <table>
+                    <tr><th>IP Address</th><th>Count</th></tr>`;
+            for (let ip in data.requests_by_ip) {
+                html += `<tr><td>${ip}</td><td>${data.requests_by_ip[ip]}</td></tr>`;
+            }
+            html += "</table>";
+            document.getElementById("stats").innerHTML = html;
+        }
+
+        setInterval(fetchStats, 1000); // update every 1s
+        fetchStats();
+    </script>
+</body>
+</html>
