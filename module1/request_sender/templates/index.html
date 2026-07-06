@@ -391,8 +391,9 @@
   </head>
   <body>
     <div class="container">
-      <div class="header">
-        <h1>Sample Requests Sender</h1>
+      <div class="header" style="display: flex; justify-content: space-between; align-items: center; padding: 24px;">
+        <h1 style="margin: 0;">Sample Requests Sender</h1>
+        <a href="http://localhost:5008" target="_blank" style="color: #58a6ff; text-decoration: none; border: 1px solid #30363d; padding: 8px 16px; border-radius: 6px; font-size: 0.9rem; font-weight: 500; background: #21262d; transition: background 0.2s;" onmouseover="this.style.background='#30363d'" onmouseout="this.style.background='#21262d'">Open Live Tracker Dashboard ↗</a>
       </div>
 
       <div class="main-content">
@@ -405,8 +406,8 @@
             <input
               type="text"
               id="target-url"
-              placeholder="http://192.168.1.50:8000/"
-              value="http://localhost:8000/"
+              placeholder="http://localhost:5008/"
+              value="http://localhost:5008/"
             />
           </div>
 

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 2rem;
+            color: #ffffff;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        p.subtitle {
+            color: #888888;
+            font-size: 1rem;
+            margin: 0;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background-color: #1a1a1a;
+            border: 1px solid #333333;
+            border-radius: 8px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .card:hover {
+            border-color: #555555;
+            transform: translateY(-2px);
+        }
+        .card h2 {
+            font-size: 1.25rem;
+            color: #ffffff;
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .card p {
+            color: #aaaaaa;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+        .btn {
+            display: inline-block;
+            text-align: center;
+            background-color: #2b2b2b;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+            width: auto;
+        }
+        .btn:hover {
+            background-color: #3b3b3b;
+        }
+        .btn-accent {
+            background-color: #2563eb;
+            border-color: #3b82f6;
+        }
+        .btn-accent:hover {
+            background-color: #1d4ed8;
+        }
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            color: #555555;
+            font-size: 0.85rem;
+        }
+
+        /* Modal Overlay and Layout Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+        }
+        .modal-card {
+            background-color: #1a1a1a;
+            border: 1px solid #333333;
+            border-radius: 8px;
+            max-width: 550px;
+            width: 90%;
+            padding: 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+            transform: scale(0.95);
+            transition: transform 0.2s ease-in-out;
+        }
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+        .modal-card h2 {
+            font-size: 1.3rem;
+            color: #ffffff;
+            margin-top: 0;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #333333;
+            padding-bottom: 12px;
+            font-weight: 600;
+        }
+        .modal-content {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #c9d1d9;
+            margin-bottom: 24px;
+        }
+        .modal-content h3 {
+            color: #ffffff;
+            font-size: 0.95rem;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .modal-content ol {
+            padding-left: 20px;
+            margin: 0;
+        }
+        .modal-content li {
+            margin-bottom: 8px;
+            color: #8b949e;
+        }
+        .modal-content li strong {
+            color: #c9d1d9;
+        }
+        .modal-content code {
+            font-family: monospace;
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            padding: 2px 4px;
+            border-radius: 4px;
+            color: #58a6ff;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #333333;
+            padding-top: 16px;
+        }
+        .btn-close {
+            background-color: transparent;
+            border: 1px solid #333333;
+            color: #8b949e;
+        }
+        .btn-close:hover {
+            background-color: #21262d;
+            color: #ffffff;
+            border-color: #8b949e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Tools</h1>
+            <p class="subtitle">Select a tool to view its parameters and launch the interface</p>
+        </header>
+
+        <div class="grid">
+            <!-- Card 1 -->
+            <div class="card">
+                <div>
+                    <h2>Request Sender & Tracker</h2>
+                    <p>Sends multiple HTTP requests to a target URL and records incoming traffic statistics on a real-time graph.</p>
+                </div>
+                <button onclick="openModal('module1')" class="btn btn-accent">Open Project</button>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card">
+                <div>
+                    <h2>Clipboard Hijack Prevention</h2>
+                    <p>Simulates pastejacking and address swapping vulnerabilities with toggle options to prevent them.</p>
+                </div>
+                <button onclick="openModal('module2')" class="btn">Open Project</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instruction Modal Overlay -->
+    <div id="instruction-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <h2 id="modal-title">Project Testing Instructions</h2>
+            <div id="modal-content" class="modal-content">
+                <!-- Content gets dynamically populated -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-close" id="modal-close-btn">Cancel</button>
+                <a href="#" target="_blank" class="btn btn-accent" id="modal-launch-btn">Launch Project ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('instruction-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalContent = document.getElementById('modal-content');
+        const modalLaunchBtn = document.getElementById('modal-launch-btn');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        // Structured testing guides. Replace 'url' properties with your actual deployed Render URLs
+        const instructionData = {
+            module1: {
+                title: "Traffic Simulator Instructions (Module 1)",
+                content: `
+                    <p>This simulator models client connection behaviors and monitors live network analytics via a companion firewall tracker.</p>
+                    <h3>Test Guide & Verification Steps:</h3>
+                    <ol>
+                        <li>Click <strong>Launch Project</strong> below to open the dashboard interface in a new tab.</li>
+                        <li>Review the objective introduction card and click <strong>Start Lab Session</strong>.</li>
+                        <li>The simulator Target URL is pre-filled automatically to point to the server's own auditing page (<code>/tracker</code>).</li>
+                        <li>Click <strong>Start</strong> to begin sending concurrent HTTP requests.</li>
+                        <li>Click the <strong>Open Live Tracker Dashboard ↗</strong> header link to view the firewall statistics in a new tab.</li>
+                        <li>In the tracker page, click the red <strong>Blacklist IP</strong> button next to your IP. The sender will instantly report rate-limiting errors (403), proving firewall blocking is active.</li>
+                    </ol>
+                `,
+                url: "https://module1.onrender.com"
+            },
+            module2: {
+                title: "Clipboard Sandbox Instructions (Module 2)",
+                content: `
+                    <p>This sandbox simulates clipboard tampering attacks (pastejacking/malware address swaps) and tests client shield defenses.</p>
+                    <h3>Test Guide & Verification Steps:</h3>
+                    <ol>
+                        <li>Click <strong>Launch Project</strong> below to open the sandbox portal in a new tab.</li>
+                        <li>Ensure the <strong>Protection Toggle</strong> is set to <strong>OFF</strong>.</li>
+                        <li>Click either the <strong>Payment Request</strong> card or the <strong>Email Address</strong> card. (A script copies a fake address to your clipboard 1 second later to simulate a background swap).</li>
+                        <li>Paste into the testing area textarea. The logs will flag <code>✗ Clipboard was hijacked</code> and flash a warning toast.</li>
+                        <li>Now, toggle the <strong>Protection Toggle</strong> to <strong>ON</strong>.</li>
+                        <li>Click the cards again and paste. The clipboard shield instantly blocks the hijacked content and restores your original text!</li>
+                    </ol>
+                `,
+                url: "https://module2.onrender.com"
+            }
+        };
+
+        function openModal(moduleId) {
+            const data = instructionData[moduleId];
+            if (!data) return;
+
+            modalTitle.innerText = data.title;
+            modalContent.innerHTML = data.content;
+            modalLaunchBtn.href = data.url;
+
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('active');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 200);
+        }
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        modalLaunchBtn.addEventListener('click', closeModal);
+
+        // Close on background overlay click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

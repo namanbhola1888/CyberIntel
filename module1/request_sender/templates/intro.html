@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Simulator Lab Introduction</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 650px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-top: 0;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 12px;
+        }
+        p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #c9d1d9;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-top: 24px;
+            margin-bottom: 12px;
+        }
+        ol {
+            padding-left: 20px;
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+        li {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #8b949e;
+            margin-bottom: 8px;
+        }
+        li strong {
+            color: #c9d1d9;
+        }
+        .btn-start {
+            display: inline-block;
+            text-align: center;
+            background-color: #238636;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            transition: background-color 0.2s;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .btn-start:hover {
+            background-color: #2ea043;
+        }
+        footer {
+            text-align: center;
+            color: #8b949e;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Module 1: Traffic Generator Lab</h1>
+            
+            <p>
+                This lab environment uses a multithreaded HTTP Request Generator (running on port 5001) and a companion Request Tracker Server (running on port 5008) to simulate load testing and monitor live network statistics.
+            </p>
+
+            <h2>Lab Objective & Verification Steps</h2>
+            <ol>
+                <li>Ensure both servers are running in your terminals (<code>request_sender/app.py</code> on port 5001 and <code>Sample_web/app.py</code> on port 5008).</li>
+                <li>Click the <strong>Start Lab Session</strong> button below to enter the Request Generator control panel.</li>
+                <li>The target URL is set by default to <code>http://localhost:5008/</code> (the location of your tracker server).</li>
+                <li>Click <strong>Start</strong> to begin sending concurrent HTTP requests.</li>
+                <li>Click the <strong>Open Live Tracker Dashboard</strong> button in the header of the generator to view incoming traffic logs and request counts update in real time.</li>
+            </ol>
+
+            <a href="/lab" class="btn-start">Start Lab Session</a>
+        </div>
+        <footer>
+            Security Laboratory Audit Portfolio
+        </footer>
+    </div>
+</body>
+</html>

@@ -18,6 +18,10 @@ is_running = False
 is_running_lock = Lock()
 
 @app.route('/')
+def intro():
+    return render_template('intro.html')
+
+@app.route('/lab')
 def index():
     return render_template('index.html')
 

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Firewall Analytics & Access Control</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 15px;
+        }
+        .nav-back {
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .nav-back:hover {
+            text-decoration: underline;
+        }
+        h1 {
+            font-size: 1.4rem;
+            color: #ffffff;
+            margin: 0;
+        }
+        h2 {
+            font-size: 1.1rem;
+            color: #ffffff;
+            margin: 0 0 10px 0;
+            border-bottom: 1px solid #21262d;
+            padding-bottom: 8px;
+        }
+        p {
+            font-size: 0.85rem;
+            color: #8b949e;
+            margin: 0 0 15px 0;
+            line-height: 1.5;
+        }
+        .grid-half {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .stat-group {
+            display: flex;
+            gap: 15px;
+        }
+        .stat-card {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            padding: 15px;
+            border-radius: 6px;
+            flex: 1;
+            text-align: center;
+        }
+        .stat-lbl {
+            font-size: 0.75rem;
+            color: #8b949e;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .stat-val {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #58a6ff;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        input[type="text"] {
+            flex: 1;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #c9d1d9;
+            font-size: 0.85rem;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+        .btn {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            background-color: #30363d;
+        }
+        .btn-green {
+            background-color: #238636;
+            color: #ffffff;
+            border-color: #2ea043;
+        }
+        .btn-green:hover {
+            background-color: #2ea043;
+        }
+        .btn-red {
+            background-color: rgba(248, 81, 73, 0.15);
+            color: #f85149;
+            border-color: rgba(248, 81, 73, 0.2);
+        }
+        .btn-red:hover {
+            background-color: #f85149;
+            color: #ffffff;
+            border-color: #f85149;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #21262d;
+        }
+        th {
+            color: #8b949e;
+            font-weight: 500;
+            background-color: #161b22;
+        }
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .badge-green { background-color: rgba(63, 185, 80, 0.15); color: #3fb950; }
+        .badge-yellow { background-color: rgba(212, 153, 34, 0.15); color: #d29922; }
+        .badge-red { background-color: rgba(248, 81, 73, 0.15); color: #f85149; }
+        .ip-lbl {
+            font-family: monospace;
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+        .log-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            background-color: #0d1117;
+        }
+        .log-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid #21262d;
+            font-size: 0.8rem;
+        }
+        .log-row:last-child {
+            border-bottom: none;
+        }
+        .allowed { color: #3fb950; font-weight: 500; }
+        .blocked { color: #f85149; font-weight: 500; }
+        @media (max-width: 768px) {
+            .grid-half { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Header -->
+        <div class="nav-header">
+            <h1>Firewall Analytics Dashboard</h1>
+            <a href="/lab" class="nav-back">← Back to Request Sender</a>
+        </div>
+
+        <!-- Metric summaries -->
+        <div class="stat-group">
+            <div class="stat-card">
+                <div class="stat-lbl">Total Logged Requests</div>
+                <div class="stat-val" id="total-reqs">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-lbl">Incoming Traffic Speed</div>
+                <div class="stat-val" id="rps-load" style="color: #d29922;">0.0 Req/Sec</div>
+            </div>
+        </div>
+
+        <!-- Split Grid (Manual Firewall & Active Blocks) -->
+        <div class="grid-half">
+            <!-- Firewall Panel -->
+            <div class="card">
+                <h2>Access Control (Firewall Rules)</h2>
+                <p>Manually block specific IP targets from sending simulation traffic. Browser access remains unlocked to prevent lockout.</p>
+                <div class="form-row">
+                    <input type="text" id="manual-ip-input" placeholder="e.g., 192.168.1.100" />
+                    <button class="btn btn-green" id="manual-block-btn">Block IP</button>
+                </div>
+                <div style="max-height: 150px; overflow-y: auto;">
+                    <table style="margin-top: 5px;">
+                        <thead>
+                            <tr>
+                                <th>Blocked Client</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="blocked-ips-tbody">
+                            <tr>
+                                <td colspan="3" style="text-align: center; color: #8b949e; padding: 12px;">No active IP blocks.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Log Stream -->
+            <div class="card">
+                <h2>Live Security Stream</h2>
+                <p>Audits request processing status in real-time. Check for BLOCKED firewall intercepts.</p>
+                <div class="log-list" id="stream-logs">
+                    <div style="text-align: center; padding: 30px; color: #8b949e; font-size: 0.85rem;">
+                        Awaiting incoming connections...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Auditing and Suggestions -->
+        <div class="card">
+            <h2>Connection Behavior Auditing</h2>
+            <p>Monitors client traffic patterns. Identifies scripts targeting the server using user-agent matching and request interval standard deviations.</p>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source IP</th>
+                            <th>Requests</th>
+                            <th>RPS</th>
+                            <th>Risk Assessment</th>
+                            <th>Security Log Flag / Reason</th>
+                            <th style="text-align: right;">Quick Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="active-ips-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #8b949e; padding: 30px;">
+                                Awaiting incoming traffic logs...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Poll backend stats
+        async function fetchStats() {
+            try {
+                const res = await fetch("/tracker/stats");
+                const data = await res.json();
+
+                // 1. Total counters
+                document.getElementById('total-reqs').innerText = data.total_requests;
+                document.getElementById('rps-load').innerText = `${data.requests_per_second} Req/Sec`;
+
+                // 2. Active connections auditing
+                const activeBody = document.getElementById('active-ips-tbody');
+                const analysisKeys = Object.keys(data.ip_analysis);
+
+                if (analysisKeys.length === 0) {
+                    activeBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #8b949e; padding: 30px;">
+                                Awaiting incoming traffic logs...
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    let html = '';
+                    for (let ip in data.ip_analysis) {
+                        const info = data.ip_analysis[ip];
+                        let riskBadge = '<span class="badge badge-green">Low</span>';
+                        if (info.risk === 'Medium') riskBadge = '<span class="badge badge-yellow">Medium</span>';
+                        if (info.risk === 'High') riskBadge = '<span class="badge badge-red">High</span>';
+
+                        const actionBtn = info.is_blacklisted
+                            ? `<button class="btn btn-green btn-unblock" data-ip="${ip}">Allow Access</button>`
+                            : `<button class="btn btn-red btn-block" data-ip="${ip}">Blacklist IP</button>`;
+
+                        html += `
+                            <tr>
+                                <td><span class="ip-lbl">${ip}</span></td>
+                                <td>${info.requests}</td>
+                                <td>${info.rps} Req/s</td>
+                                <td>${riskBadge}</td>
+                                <td style="font-size: 0.8rem; color: #8b949e;">${info.reason}</td>
+                                <td style="text-align: right;">${actionBtn}</td>
+                            </tr>
+                        `;
+                    }
+                    activeBody.innerHTML = html;
+                }
+
+                // 3. Blocked IPs firewall list
+                const blockedBody = document.getElementById('blocked-ips-tbody');
+                if (data.blacklisted_ips.length === 0) {
+                    blockedBody.innerHTML = `
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: #8b949e; padding: 12px;">No active IP blocks.</td>
+                        </tr>
+                    `;
+                } else {
+                    let html = '';
+                    data.blacklisted_ips.forEach(ip => {
+                        html += `
+                            <tr>
+                                <td><span class="ip-lbl">${ip}</span></td>
+                                <td><span class="badge badge-red">BLOCKED</span></td>
+                                <td style="text-align: right;"><button class="btn btn-green btn-unblock" data-ip="${ip}">Unblock</button></td>
+                            </tr>
+                        `;
+                    });
+                    blockedBody.innerHTML = html;
+                }
+
+                // 4. Live Log stream
+                const streamList = document.getElementById('stream-logs');
+                if (data.recent_requests.length === 0) {
+                    streamList.innerHTML = `
+                        <div style="text-align: center; padding: 30px; color: #8b949e; font-size: 0.85rem;">
+                            Awaiting incoming connections...
+                        </div>
+                    `;
+                } else {
+                    let html = '';
+                    data.recent_requests.slice().reverse().forEach(req => {
+                        const statusClass = req.status === 'ALLOWED' ? 'allowed' : 'blocked';
+                        html += `
+                            <div class="log-row">
+                                <span style="color:#8b949e;">${req.time}</span>
+                                <span><span class="ip-lbl">${req.ip}</span></span>
+                                <span class="${statusClass}">[${req.status}]</span>
+                            </div>
+                        `;
+                    });
+                    streamList.innerHTML = html;
+                }
+            } catch (err) {
+                console.error("Firewall fetchStats error:", err);
+            }
+        }
+
+        // Firewall Actions APIs
+        async function blacklistIp(ip) {
+            if (!ip) return;
+            try {
+                await fetch('/tracker/blacklist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip: ip })
+                });
+                fetchStats();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function unblacklistIp(ip) {
+            if (!ip) return;
+            try {
+                await fetch('/tracker/unblacklist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip: ip })
+                });
+                fetchStats();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // 5. Robust Event Delegation (Fixes button clicks missing during refresh)
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn-block')) {
+                const ip = e.target.getAttribute('data-ip');
+                blacklistIp(ip);
+            } else if (e.target.classList.contains('btn-unblock')) {
+                const ip = e.target.getAttribute('data-ip');
+                unblacklistIp(ip);
+            }
+        });
+
+        // 6. Manual block button handler
+        document.getElementById('manual-block-btn').addEventListener('click', function() {
+            const input = document.getElementById('manual-ip-input');
+            const ip = input.value.trim();
+            if (ip) {
+                blacklistIp(ip);
+                input.value = '';
+            }
+        });
+
+        // Start loop
+        setInterval(fetchStats, 1000);
+        fetchStats();
+    </script>
+</body>
+</html>
