@@ -28,12 +28,15 @@
       }
 
       .container {
+        width: 100%;
         max-width: 1400px;
         margin: 0 auto;
         background: #161b22;
         border-radius: 12px;
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
         border: 1px solid #30363d;
+        min-width: 0;
+        overflow-x: hidden;
       }
 
       .header {
@@ -81,14 +84,16 @@
         gap: 24px;
         padding: 24px;
         background: #0d1117;
+        min-width: 0;
       }
 
       .control-panel,
       .stats-panel {
         background: #161b22;
         padding: 24px;
-        border-radius: 8px;
+        border-radius: 12px;
         border: 1px solid #30363d;
+        min-width: 0;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
       }
 
@@ -353,7 +358,8 @@
 
       .full-width {
         grid-column: 1 / -1;
-        min-width: 0; /* Prevent grid blowout from wide child tables */
+        min-width: 0;
+        max-width: 100%;
       }
 
       .full-width h2 {
@@ -421,6 +427,7 @@
           padding: 10px 8px;
         }
         .main-content {
+          grid-template-columns: 1fr;
           padding: 12px;
           gap: 16px;
         }

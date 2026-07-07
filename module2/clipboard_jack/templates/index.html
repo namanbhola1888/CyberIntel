@@ -39,9 +39,12 @@
         .container {
             display: flex;
             flex-direction: column;
+            width: 100%;
             max-width: 1200px;
             margin: 0 auto;
             gap: 20px;
+            min-width: 0;
+            overflow-x: hidden;
         }
         
         header {
@@ -68,11 +71,12 @@
             display: flex;
             gap: 20px;
             flex-wrap: wrap;
+            min-width: 0;
         }
         
         .panel {
-            flex: 1;
-            min-width: 300px;
+            flex: 1 1 300px;
+            min-width: 0;
             background-color: var(--card-bg);
             border-radius: 8px;
             padding: 20px;
