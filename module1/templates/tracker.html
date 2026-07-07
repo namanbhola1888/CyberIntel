@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Firewall Analytics & Access Control</title>
     <style>
         body {
@@ -9,23 +10,22 @@
             color: #c9d1d9;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
             margin: 0;
-            padding: 30px 15px;
-            display: flex;
-            justify-content: center;
+            padding: 30px 15px 120px 15px; /* Large bottom padding for mobile scroll overlay clearance */
         }
         .container {
             max-width: 1000px;
             width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+            margin: 0 auto; /* Horizontally center the page container without body flex */
         }
         .nav-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
             border-bottom: 1px solid #30363d;
             padding-bottom: 15px;
+            margin-bottom: 20px; /* Add margin spacing under header */
         }
         .nav-back {
             color: #58a6ff;
@@ -58,6 +58,7 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
+            margin-bottom: 20px; /* Add margin spacing under grid */
         }
         .card {
             background-color: #161b22;
@@ -65,10 +66,12 @@
             border-radius: 6px;
             padding: 20px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            min-width: 0; /* Prevents grid blowout on mobile so horizontal tables can scroll */
         }
         .stat-group {
             display: flex;
             gap: 15px;
+            margin-bottom: 20px; /* Add margin spacing under stats card row */
         }
         .stat-card {
             background-color: #0d1117;
@@ -145,6 +148,9 @@
             border-collapse: collapse;
             font-size: 0.85rem;
         }
+        .scrollable-table table {
+            min-width: 850px; /* Prevent table columns from squeezing on mobile screen widths */
+        }
         th, td {
             padding: 10px;
             text-align: left;
@@ -190,8 +196,19 @@
         }
         .allowed { color: #3fb950; font-weight: 500; }
         .blocked { color: #f85149; font-weight: 500; }
-        @media (max-width: 768px) {
-            .grid-half { grid-template-columns: 1fr; }
+        @media (max-width: 1024px) {
+            .nav-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .stat-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .grid-half {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -225,7 +242,7 @@
                     <input type="text" id="manual-ip-input" placeholder="e.g., 192.168.1.100" />
                     <button class="btn btn-green" id="manual-block-btn">Block IP</button>
                 </div>
-                <div style="max-height: 150px; overflow-y: auto;">
+                <div style="max-height: 150px; overflow-y: auto; overflow-x: auto;">
                     <table style="margin-top: 5px;">
                         <thead>
                             <tr>
@@ -259,7 +276,7 @@
         <div class="card">
             <h2>Connection Behavior Auditing</h2>
             <p>Monitors client traffic patterns. Identifies scripts targeting the server using user-agent matching and request interval standard deviations.</p>
-            <div style="overflow-x: auto;">
+            <div class="scrollable-table" style="overflow-x: auto;">
                 <table>
                     <thead>
                         <tr>
@@ -273,7 +290,7 @@
                     </thead>
                     <tbody id="active-ips-tbody">
                         <tr>
-                            <td colspan="6" style="text-align: center; color: #8b949e; padding: 30px;">
+                            <td colspan="6" style="text-align: left; color: #8b949e; padding: 30px 20px;">
                                 Awaiting incoming traffic logs...
                             </td>
                         </tr>
@@ -301,7 +318,7 @@
                 if (analysisKeys.length === 0) {
                     activeBody.innerHTML = `
                         <tr>
-                            <td colspan="6" style="text-align: center; color: #8b949e; padding: 30px;">
+                            <td colspan="6" style="text-align: left; color: #8b949e; padding: 30px 20px;">
                                 Awaiting incoming traffic logs...
                             </td>
                         </tr>

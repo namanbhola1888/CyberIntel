@@ -31,7 +31,6 @@
         background: #161b22;
         border-radius: 12px;
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-        overflow: hidden;
         border: 1px solid #30363d;
       }
 
@@ -41,6 +40,8 @@
         padding: 32px;
         text-align: center;
         border-bottom: 1px solid #30363d;
+        border-top-left-radius: 11px; /* Rounded top corners to match container radius */
+        border-top-right-radius: 11px;
       }
 
       .header h1 {
@@ -129,12 +130,13 @@
 
       .button-group {
         display: flex;
+        flex-wrap: wrap;
         gap: 12px;
         margin-top: 24px;
       }
 
       button {
-        flex: 1;
+        flex: 1 1 auto; /* Prevent height collapse inside column container on mobile views */
         padding: 12px 20px;
         border: none;
         border-radius: 6px;
@@ -269,6 +271,7 @@
       .log-container {
         max-height: 400px;
         overflow-y: auto;
+        overflow-x: auto; /* Added to support horizontal scroll on mobile */
         border: 1px solid #30363d;
         border-radius: 8px;
         background: #161b22;
@@ -278,6 +281,10 @@
       table {
         width: 100%;
         border-collapse: collapse;
+      }
+
+      .log-table {
+        min-width: 900px; /* Keep columns wide enough and enable horizontal scrolling on mobile */
       }
 
       th,
@@ -340,6 +347,7 @@
 
       .full-width {
         grid-column: 1 / -1;
+        min-width: 0; /* Prevent grid blowout from wide child tables */
       }
 
       .full-width h2 {
@@ -368,7 +376,7 @@
         background: #484f58;
       }
 
-      @media (max-width: 768px) {
+      @media (max-width: 1024px) {
         .main-content {
           grid-template-columns: 1fr;
           gap: 20px;
@@ -376,11 +384,25 @@
         }
 
         .header {
-          padding: 24px;
+          padding: 20px;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 16px;
+          text-align: center;
         }
 
         .header h1 {
-          font-size: 1.875rem;
+          font-size: 1.5rem;
+        }
+
+        .button-group {
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .button-group button {
+          flex: none;
+          width: 100%;
         }
 
         .chart-container {

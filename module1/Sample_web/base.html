@@ -54,12 +54,13 @@
                 <p><b>Requests per second:</b> ${data.requests_per_second}</p>
                 <p><b>Total requests:</b> ${data.total_requests}</p>
                 <h3>Requests by IP</h3>
+                <div style="overflow-x: auto;">
                 <table>
                     <tr><th>IP Address</th><th>Count</th></tr>`;
             for (let ip in data.requests_by_ip) {
                 html += `<tr><td>${ip}</td><td>${data.requests_by_ip[ip]}</td></tr>`;
             }
-            html += "</table>";
+            html += "</table></div>";
             document.getElementById("stats").innerHTML = html;
         }
 

@@ -114,8 +114,10 @@ class RequestSender:
     def stop_sending(self):
         """Stop sending requests"""
         self.is_running = False
+        current = threading.current_thread()
         for thread in self.threads:
-            thread.join(timeout=0.5)
+            if thread is not current:
+                thread.join(timeout=0.5)
         self.threads.clear()
         self.session.close()
     

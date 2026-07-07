@@ -493,8 +493,12 @@
                     // Restore original text to clipboard
                     copyToClipboard(userOriginalText);
                     
-                    // Paste the original text
-                    document.execCommand('insertText', false, userOriginalText);
+                    // Paste the original text (fallback to direct text area value modification for mobile support)
+                    const start = pasteArea.selectionStart;
+                    const end = pasteArea.selectionEnd;
+                    const val = pasteArea.value;
+                    pasteArea.value = val.substring(0, start) + userOriginalText + val.substring(end);
+                    pasteArea.selectionStart = pasteArea.selectionEnd = start + userOriginalText.length;
                     
                     // Update status
                     clipboardStatus.innerHTML = "✓ Protection active - Original content restored";
@@ -535,14 +539,15 @@
                     downloadMessage.style.display = 'none';
                 }, 5000);
                 
-                // Create a hidden download link
-                const link = document.createElement('a');
-                link.href = 'data:text/plain;charset=utf-8,This is a simulated malicious file download';
-                link.download = 'suspicious_file.exe';
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                // Create a single hidden download link containing the security warning details to avoid browser multiple-download blocks
+                const textLink = document.createElement('a');
+                const warningMsg = "See, attacker can directly download some file example (suspicious_file.exe) and can cause damage";
+                textLink.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(warningMsg);
+                textLink.download = 'suspicious_file_warning.txt';
+                textLink.style.display = 'none';
+                document.body.appendChild(textLink);
+                textLink.click();
+                document.body.removeChild(textLink);
             }
         });
     </script>
