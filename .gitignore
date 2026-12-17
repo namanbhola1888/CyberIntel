@@ -8,6 +8,8 @@ __pycache__/
 venv/
 env/
 ENV/
+target_server/
+clip/
 
 # Environment configurations (Contains keys and secrets)
 .env
